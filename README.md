@@ -49,6 +49,7 @@ AutoHoldThresholdSeconds = 320
 ## 安装
 
 1. 游戏目录安装 **MelonLoader 0.7.5**（IL2CPP / Unity 2022.3.62f1c1）。Windows 下 MelonLoader 需要 **.NET 6 运行时**。
+   - 不想装系统级 .NET 6 的话，可以把便携版 .NET 6 运行时直接解压到 **`<游戏根目录>\dotnet`**；MelonLoader 会优先扫描这个目录（实测无需设置 `DOTNET_ROOT`，MMC 直接启动也生效）。
 2. 把 `PvzRhMods.dll` 放进 **`<游戏根目录>\Mods`**。
    - 注意：MelonLoader 实际读取的是游戏根目录的 `Mods`，不是 `MelonLoader\Mods`。
    - PVZRH-Mod-MMC 的源码里 `getPluginsDirectory()` 在检测到 MelonLoader 时同样返回 `<gamePath>\Mods`，可直接管理本 mod（启用/禁用 = `.dll` ↔ `.dll-close`）。
