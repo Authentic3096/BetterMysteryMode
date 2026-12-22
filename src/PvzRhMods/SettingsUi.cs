@@ -35,7 +35,21 @@ namespace PvzRhMods
             if (content.Find(AutoEvacName) != null) return;
 
             var template = content.GetChild(0);
-            AddDivider(content, template);
+            float dividerWidth = 1400f;
+
+            // 原版是两列 GridLayoutGroup。两列里插“横跨两列的分割线”会与列填充顺序打架，
+            // 所以改成单栏：整页原生设置 + mod 设置都从一列往下排，分割线自然横贯整行。
+            var grid = content.GetComponent<GridLayoutGroup>();
+            if (grid != null)
+            {
+                dividerWidth = grid.cellSize.x * 2f + grid.spacing.x;
+                grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+                grid.constraintCount = 1;
+                grid.cellSize = new Vector2(dividerWidth, grid.cellSize.y);
+                grid.spacing = new Vector2(0f, grid.spacing.y);
+                MelonLogger.Msg($"[PvzRhMods] 设置页改为单栏，行宽 {dividerWidth}");
+            }
+            AddDivider(content, template, dividerWidth);
 
             var autoRow = Clone(template, content, AutoEvacName);
             _autoToggle = autoRow.GetComponent<Toggle>();
@@ -89,16 +103,8 @@ namespace PvzRhMods
             }
         }
 
-        private static void AddDivider(Transform content, Transform template)
+        private static void AddDivider(Transform content, Transform template, float width)
         {
-            // 原版是两列 GridLayoutGroup；如果原版开关数是奇数，先补一个占位格，保证分割线从新一行开始。
-            if (content.childCount % 2 != 0)
-            {
-                var filler = Clone(template, content, "PvzRhFiller");
-                MakePassive(filler);
-                SetLabel(filler, "");
-            }
-
             var left = Clone(template, content, "PvzRhDivider");
             MakePassive(left);
             SetLabel(left, "");
@@ -115,7 +121,7 @@ namespace PvzRhMods
                     rt.anchorMax = new Vector2(0f, 0.5f);
                     rt.pivot = new Vector2(0f, 0.5f);
                     rt.anchoredPosition = new Vector2(0f, 0f);
-                    rt.sizeDelta = new Vector2(1400f, 4f);
+                    rt.sizeDelta = new Vector2(width, 4f);
                 }
                 var check = line.transform.Find("Checkmark");
                 if (check != null) check.gameObject.SetActive(false);
@@ -128,10 +134,6 @@ namespace PvzRhMods
                 }
                 line.gameObject.SetActive(true);
             }
-
-            var right = Clone(template, content, "PvzRhDividerSpacer");
-            MakePassive(right);
-            SetLabel(right, "");
         }
 
         private static void OnMinus() => ChangeMargin(-5);

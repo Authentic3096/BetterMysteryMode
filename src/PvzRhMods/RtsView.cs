@@ -26,19 +26,26 @@ namespace PvzRhMods
         private static float _savedSize;
         private static int _bedIndex;
         private static List<Bed> _beds;
+        private static int _lastToggleFrame = -1;
+        private static int _lastTabFrame = -1;
 
         public static void OnGardenUpdate(Garden garden)
         {
-            if (garden == null) return;
+            if (garden == null || garden != Garden.Instance) return;
 
-            if (Input.GetKeyDown(KeyCode.F8))
+            if ((Input.GetKeyDown(KeyCode.F8) || Input.GetKeyDown(KeyCode.R)) && Time.frameCount != _lastToggleFrame)
             {
+                _lastToggleFrame = Time.frameCount;
                 Toggle(garden);
             }
 
             if (Active)
             {
-                if (Input.GetKeyDown(KeyCode.Tab)) Next();
+                if (Input.GetKeyDown(KeyCode.Tab) && Time.frameCount != _lastTabFrame)
+                {
+                    _lastTabFrame = Time.frameCount;
+                    Next();
+                }
                 UpdateBagTransparency(garden);
             }
         }
@@ -184,9 +191,8 @@ namespace PvzRhMods
                 if (cluster.Count >= 8) clusters.Add(cluster);
             }
 
-            clusters.Sort((a, b) => b.Count.CompareTo(a.Count));
-            if (clusters.Count > 4) clusters.RemoveRange(4, clusters.Count - 4);
-
+            // freeBox 一共 5 块：中央 20×15 的大厅/水池 + 4 块 14×7 的花圃。
+            // RTS 视角只框 4 个花圃；中央大厅不是花圃，不能用“取最大的 4 块”。
             var cellSize = garden.tilemap != null ? garden.tilemap.cellSize : Vector3.one;
             float pad = Mathf.Max(cellSize.x, cellSize.y) * 1.5f;
             float aspect = _camera != null && _camera.theCamrea != null ? Mathf.Max(0.1f, _camera.theCamrea.aspect) : 16f / 9f;
@@ -201,6 +207,8 @@ namespace PvzRhMods
                     if (c.y < minY) minY = c.y;
                     if (c.y > maxY) maxY = c.y;
                 }
+
+                if (maxX - minX > 15 || maxY - minY > 8) continue;
 
                 Vector3 a = freeBox.GetCellCenterWorld(new Vector3Int(minX, minY, 0));
                 Vector3 b = freeBox.GetCellCenterWorld(new Vector3Int(maxX, maxY, 0));

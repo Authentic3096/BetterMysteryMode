@@ -24,10 +24,19 @@ namespace PvzRhMods
             }
         }
 
-        public override void OnGUI()
+        public override void OnUpdate()
         {
-            try { SellPanel.Draw(); }
-            catch (Exception e) { MelonLogger.Error("[PvzRhMods] SellPanel failed: " + e); }
+            try
+            {
+                if (SellPanel.IsOpen && UnityEngine.Input.GetKeyDown(UnityEngine.KeyCode.Escape))
+                {
+                    SellPanel.Close();
+                }
+            }
+            catch (Exception e)
+            {
+                MelonLogger.Error("[PvzRhMods] OnUpdate failed: " + e);
+            }
         }
     }
 }
