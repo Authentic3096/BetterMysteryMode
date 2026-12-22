@@ -11,13 +11,13 @@ namespace PvzRhMods
 {
     internal static class SettingsUi
     {
-        private const string AutoHoldName = "PvzRhAutoHold";
-        private const string ThresholdName = "PvzRhThreshold";
+        private const string AutoEvacName = "PvzRhAutoEvac";
+        private const string MarginName = "PvzRhMargin";
         private const string MinusName = "PvzRhMinus5";
         private const string PlusName = "PvzRhPlus5";
 
         private static Toggle _autoToggle;
-        private static TMP_Text _thresholdText;
+        private static TMP_Text _marginText;
 
         public static void Inject(OptionMenu menu)
         {
@@ -28,19 +28,19 @@ namespace PvzRhMods
                 MelonLogger.Error("[PvzRhMods] 设置页 Content 没找到，跳过注入");
                 return;
             }
-            if (content.Find(AutoHoldName) != null) return;
+            if (content.Find(AutoEvacName) != null) return;
 
             var template = content.GetChild(0);
 
-            var autoRow = Clone(template, content, AutoHoldName);
+            var autoRow = Clone(template, content, AutoEvacName);
             _autoToggle = autoRow.GetComponent<Toggle>();
-            if (_autoToggle != null) _autoToggle.isOn = Config.AutoHoldEnabled.Value;
-            SetLabel(autoRow, "自动坚守（剩余时间到阈值时自动撤离）");
+            if (_autoToggle != null) _autoToggle.isOn = Config.AutoEvacuateEnabled.Value;
+            SetLabel(autoRow, "自动常规撤离和坚守撤离");
 
-            var thresholdRow = Clone(template, content, ThresholdName);
-            MakePassive(thresholdRow);
-            _thresholdText = LabelOf(thresholdRow);
-            RefreshThresholdText();
+            var marginRow = Clone(template, content, MarginName);
+            MakePassive(marginRow);
+            _marginText = LabelOf(marginRow);
+            RefreshMarginText();
 
             var minusRow = Clone(template, content, MinusName);
             HideCheckbox(minusRow);
@@ -59,39 +59,33 @@ namespace PvzRhMods
         {
             if (_autoToggle == null) return;
             bool value = _autoToggle.isOn;
-            if (Config.AutoHoldEnabled.Value != value)
+            if (Config.AutoEvacuateEnabled.Value != value)
             {
-                Config.AutoHoldEnabled.Value = value;
+                Config.AutoEvacuateEnabled.Value = value;
                 MelonPreferences.Save();
-                MelonLogger.Msg("[PvzRhMods] 自动坚守 -> " + value);
+                MelonLogger.Msg("[PvzRhMods] 自动常规撤离和坚守撤离 -> " + value);
             }
         }
 
-        private static void OnMinus()
-        {
-            ChangeThreshold(-5);
-        }
+        private static void OnMinus() => ChangeMargin(-5);
 
-        private static void OnPlus()
-        {
-            ChangeThreshold(5);
-        }
+        private static void OnPlus() => ChangeMargin(5);
 
-        private static void ChangeThreshold(int delta)
+        private static void ChangeMargin(int delta)
         {
-            int v = Config.AutoHoldThresholdSeconds.Value + delta;
-            v = Math.Clamp(v, 5, 3599);
-            Config.AutoHoldThresholdSeconds.Value = v;
+            int v = Config.AutoEvacuateMarginSeconds.Value + delta;
+            v = Math.Clamp(v, 0, 600);
+            Config.AutoEvacuateMarginSeconds.Value = v;
             MelonPreferences.Save();
-            RefreshThresholdText();
-            MelonLogger.Msg("[PvzRhMods] 自动坚守阈值 -> " + v + "s");
+            RefreshMarginText();
+            MelonLogger.Msg("[PvzRhMods] 冗余时间 -> " + v + "s");
         }
 
-        private static void RefreshThresholdText()
+        private static void RefreshMarginText()
         {
-            if (_thresholdText == null) return;
-            int v = Math.Clamp(Config.AutoHoldThresholdSeconds.Value, 5, 3599);
-            _thresholdText.text = $"自动坚守阈值：{v / 60}:{v % 60:00}";
+            if (_marginText == null) return;
+            int v = Math.Clamp(Config.AutoEvacuateMarginSeconds.Value, 0, 600);
+            _marginText.text = $"冗余时间：{v} 秒";
         }
 
         private static Transform Clone(Transform template, Transform parent, string name)

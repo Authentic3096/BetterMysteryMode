@@ -5,24 +5,24 @@ namespace PvzRhMods
     internal static class Config
     {
         internal static MelonPreferences_Category Category;
-        internal static MelonPreferences_Entry<bool> AutoHoldEnabled;
-        internal static MelonPreferences_Entry<int> AutoHoldThresholdSeconds;
+        internal static MelonPreferences_Entry<bool> AutoEvacuateEnabled;
+        internal static MelonPreferences_Entry<int> AutoEvacuateMarginSeconds;
 
         public static void Init()
         {
             Category = MelonPreferences.CreateCategory("PvzRhMods", "PvZ 融合版 Mod 设置");
-            AutoHoldEnabled = Category.CreateEntry(
-                "AutoHoldEnabled",
+            AutoEvacuateEnabled = Category.CreateEntry(
+                "AutoEvacuateEnabled",
                 true,
-                "自动坚守",
-                "开启后：神秘模式炼狱/进化/命运，剩余时间到达阈值时自动开始坚守撤离。");
-            AutoHoldThresholdSeconds = Category.CreateEntry(
-                "AutoHoldThresholdSeconds",
-                320,
-                "自动坚守阈值（秒）",
-                "剩余行动时间小于等于该值时自动开始坚守撤离。默认 320 秒 = 5:20。");
+                "自动常规撤离和坚守撤离",
+                "开启后：低难度（简单/困难）自动常规撤离；高难度（炼狱/进化/命运）自动坚守撤离。");
+            AutoEvacuateMarginSeconds = Category.CreateEntry(
+                "AutoEvacuateMarginSeconds",
+                20,
+                "冗余时间（秒）",
+                "触发时机 = 撤离所需时间 + 冗余时间。常规撤离需 10 秒，坚守撤离需 300 秒，默认冗余 20 秒。");
         }
 
-        public static int Threshold => AutoHoldThresholdSeconds.Value;
+        public static int Margin => AutoEvacuateMarginSeconds.Value;
     }
 }
