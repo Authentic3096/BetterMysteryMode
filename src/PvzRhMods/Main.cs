@@ -2,7 +2,7 @@ using System;
 using HarmonyLib;
 using MelonLoader;
 
-[assembly: MelonInfo(typeof(PvzRhMods.Main), "PvzRhMods", "0.1.0", "Authentic3096")]
+[assembly: MelonInfo(typeof(PvzRhMods.Main), "PvzRhMods", "0.2.0", "Authentic3096")]
 [assembly: MelonGame("LanPiaoPiao", "PlantsVsZombiesRH")]
 
 namespace PvzRhMods
@@ -15,6 +15,7 @@ namespace PvzRhMods
             try
             {
                 Config.Init();
+                PresetStore.Load();
                 new HarmonyLib.Harmony("PvzRhMods").PatchAll(typeof(Main).Assembly);
                 MelonLogger.Msg("[PvzRhMods] Harmony 补丁已应用");
             }
@@ -32,6 +33,8 @@ namespace PvzRhMods
                 {
                     SellPanel.Close();
                 }
+                PresetUi.UpdateEquipment();
+                PresetConfirmUi.Update();
             }
             catch (Exception e)
             {
@@ -40,3 +43,4 @@ namespace PvzRhMods
         }
     }
 }
+

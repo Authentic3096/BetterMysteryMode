@@ -9,7 +9,7 @@
     <IsPackable>false</IsPackable>
     <AssemblyName>PvzRhMods</AssemblyName>
     <RootNamespace>PvzRhMods</RootNamespace>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
 
     <!-- 本机没有 .NET 6 targeting pack：直接引用便携版 .NET 6 运行时的实现程序集（与社区 mod 同做法）。 -->
     <GameDir Condition="'$(GameDir)' == ''">C:\pvz_RH\植物大战僵尸融合版4.2\植物大战僵尸融合版4.2</GameDir>
@@ -115,3 +115,4 @@
   </Target>
 
 </Project>
+

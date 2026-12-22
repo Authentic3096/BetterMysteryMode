@@ -28,6 +28,7 @@ namespace PvzRhMods
         private static List<Bed> _beds;
         private static int _lastToggleFrame = -1;
         private static int _lastTabFrame = -1;
+        private static int _lastOrganizeFrame = -1;
 
         public static void OnGardenUpdate(Garden garden)
         {
@@ -45,6 +46,11 @@ namespace PvzRhMods
                 {
                     _lastTabFrame = Time.frameCount;
                     Next();
+                }
+                if (Input.GetKeyDown(KeyCode.G) && Time.frameCount != _lastOrganizeFrame)
+                {
+                    _lastOrganizeFrame = Time.frameCount;
+                    GardenOrganizer.Organize(garden);
                 }
                 UpdateBagTransparency(garden);
             }

@@ -23,7 +23,7 @@ namespace PvzRhMods
                 var tmp = go.GetComponent<TMP_Text>();
                 if (tmp != null)
                 {
-                    tmp.text = "RTS视角：F8 或 R 进入/退出，Tab 切换花圃";
+                    tmp.text = "RTS视角：F8 或 R 进入/退出，Tab 切换花圃，G 整理花园";
                     tmp.fontSize = 20f;
                     tmp.color = Color.white;
                     tmp.alignment = TextAlignmentOptions.TopLeft;
