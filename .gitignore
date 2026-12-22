@@ -1,0 +1,14 @@
+# build outputs
+bin/
+obj/
+src/PvzRhMods/bin/
+src/PvzRhMods/obj/
+
+# local release artifacts (attached to GitHub Releases instead)
+dist/
+
+# heavy downloaded toolchains / third-party source copies
+tools/
+
+# session / decompilation dumps (kept outside the repo)
+*.log
