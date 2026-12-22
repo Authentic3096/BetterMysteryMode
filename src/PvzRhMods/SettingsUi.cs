@@ -13,11 +13,15 @@ namespace PvzRhMods
     {
         private const string AutoEvacName = "PvzRhAutoEvac";
         private const string MarginName = "PvzRhMargin";
+        private const string KeepSeedName = "PvzRhKeepSeed";
+        private const string KeepImitaterName = "PvzRhKeepImitater";
         private const string MinusName = "PvzRhMinus5";
         private const string PlusName = "PvzRhPlus5";
 
         private static Toggle _autoToggle;
         private static TMP_Text _marginText;
+        private static Toggle _keepSeedToggle;
+        private static Toggle _keepImitaterToggle;
 
         public static void Inject(OptionMenu menu)
         {
@@ -31,6 +35,7 @@ namespace PvzRhMods
             if (content.Find(AutoEvacName) != null) return;
 
             var template = content.GetChild(0);
+            AddDivider(content, template);
 
             var autoRow = Clone(template, content, AutoEvacName);
             _autoToggle = autoRow.GetComponent<Toggle>();
@@ -41,6 +46,16 @@ namespace PvzRhMods
             MakePassive(marginRow);
             _marginText = LabelOf(marginRow);
             RefreshMarginText();
+
+            var keepSeedRow = Clone(template, content, KeepSeedName);
+            _keepSeedToggle = keepSeedRow.GetComponent<Toggle>();
+            if (_keepSeedToggle != null) _keepSeedToggle.isOn = Config.KeepSeedEnabled.Value;
+            SetLabel(keepSeedRow, "留种选项");
+
+            var keepImitaterRow = Clone(template, content, KeepImitaterName);
+            _keepImitaterToggle = keepImitaterRow.GetComponent<Toggle>();
+            if (_keepImitaterToggle != null) _keepImitaterToggle.isOn = Config.KeepImitaterEnabled.Value;
+            SetLabel(keepImitaterRow, "保留模仿者");
 
             var minusRow = Clone(template, content, MinusName);
             HideCheckbox(minusRow);
@@ -57,14 +72,66 @@ namespace PvzRhMods
 
         public static void Sync()
         {
-            if (_autoToggle == null) return;
-            bool value = _autoToggle.isOn;
-            if (Config.AutoEvacuateEnabled.Value != value)
+            SyncToggle(_autoToggle, Config.AutoEvacuateEnabled, "自动常规撤离和坚守撤离");
+            SyncToggle(_keepSeedToggle, Config.KeepSeedEnabled, "留种选项");
+            SyncToggle(_keepImitaterToggle, Config.KeepImitaterEnabled, "保留模仿者");
+        }
+
+        private static void SyncToggle(Toggle toggle, MelonPreferences_Entry<bool> entry, string label)
+        {
+            if (toggle == null) return;
+            bool value = toggle.isOn;
+            if (entry.Value != value)
             {
-                Config.AutoEvacuateEnabled.Value = value;
+                entry.Value = value;
                 MelonPreferences.Save();
-                MelonLogger.Msg("[PvzRhMods] 自动常规撤离和坚守撤离 -> " + value);
+                MelonLogger.Msg("[PvzRhMods] " + label + " -> " + value);
             }
+        }
+
+        private static void AddDivider(Transform content, Transform template)
+        {
+            // 原版是两列 GridLayoutGroup；如果原版开关数是奇数，先补一个占位格，保证分割线从新一行开始。
+            if (content.childCount % 2 != 0)
+            {
+                var filler = Clone(template, content, "PvzRhFiller");
+                MakePassive(filler);
+                SetLabel(filler, "");
+            }
+
+            var left = Clone(template, content, "PvzRhDivider");
+            MakePassive(left);
+            SetLabel(left, "");
+
+            var background = left.Find("Background");
+            if (background != null)
+            {
+                var line = UnityEngine.Object.Instantiate(background.gameObject, left);
+                line.name = "PvzRhDividerLine";
+                var rt = line.GetComponent<RectTransform>();
+                if (rt != null)
+                {
+                    rt.anchorMin = new Vector2(0f, 0.5f);
+                    rt.anchorMax = new Vector2(0f, 0.5f);
+                    rt.pivot = new Vector2(0f, 0.5f);
+                    rt.anchoredPosition = new Vector2(0f, 0f);
+                    rt.sizeDelta = new Vector2(1400f, 4f);
+                }
+                var check = line.transform.Find("Checkmark");
+                if (check != null) check.gameObject.SetActive(false);
+                var img = line.GetComponent<Image>();
+                if (img != null)
+                {
+                    img.sprite = null;
+                    img.color = new Color(0.22f, 0.14f, 0.06f, 0.9f);
+                    img.raycastTarget = false;
+                }
+                line.gameObject.SetActive(true);
+            }
+
+            var right = Clone(template, content, "PvzRhDividerSpacer");
+            MakePassive(right);
+            SetLabel(right, "");
         }
 
         private static void OnMinus() => ChangeMargin(-5);

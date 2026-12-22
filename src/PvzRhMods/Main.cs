@@ -23,5 +23,11 @@ namespace PvzRhMods
                 MelonLogger.Error("[PvzRhMods] 初始化失败: " + e);
             }
         }
+
+        public override void OnGUI()
+        {
+            try { SellPanel.Draw(); }
+            catch (Exception e) { MelonLogger.Error("[PvzRhMods] SellPanel failed: " + e); }
+        }
     }
 }
