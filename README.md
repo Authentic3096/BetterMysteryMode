@@ -15,6 +15,7 @@
 | 当前版本 | 1.0.0 |
 | 分类 / 标签 | General / Mod、Levels |
 | 下载 | [GitHub Releases](https://github.com/Authentic3096/BetterMysteryMode/releases) |
+| 模组管理器投稿 | [ModPVZRH/PVZRH-Mod-MMC#6](https://github.com/ModPVZRH/PVZRH-Mod-MMC/issues/6)（等待管理员收录） |
 
 > 非官方 mod。请自备游戏合法副本，不随 mod 分发任何游戏文件。
 
@@ -219,6 +220,7 @@ KeepImitaterEnabled = true
 - 只测试过 4.2 的 UI 结构；游戏更新（4.3+）可能改变 IL2CPP 方法/字段或设置页结构，需要重新适配。
 - 高难度“丢包撤离”被“任务/坚守”替代（原生仅两个选项槽）。要同时保留三个选项需要改菜单布局。
 - 自动撤离不处理“任务撤离”和“丢包撤离”；只处理当前难度下可用的常规/坚守。
+- 已向 PVZRH-Mod-MMC 在线模组库提交投稿（issue #6），目前等待管理员收录；本地 `Mods\BetterMysteryMode.dll` 已安装。
 
 ## 目录
 
