@@ -1,0 +1,29 @@
+{
+  "modName": "更好的神秘模式",
+  "englishName": "BetterMysteryMode",
+  "authorName": "Authentic3096",
+  "gameName": "PlantsVsZombies Fusion",
+  "supportedVersions": "4.2",
+  "frameworkName": "2",
+  "categoryId": "3",
+  "tagIds": ["1", "7"],
+  "version": "1.0.0",
+  "modDescription": "更好的神秘模式 — 植物大战僵尸融合版 4.2 的 MelonLoader mod：自动撤离、配装/词条预设、留种保护、仓库批量出售、大花园 RTS 与整理花园。",
+  "iconUrl": "https://raw.githubusercontent.com/Authentic3096/BetterMysteryMode/main/assets/icon.png",
+  "videoUrl": "",
+  "isPreposition": false,
+  "isModpack": false,
+  "showDirectUrl": true,
+  "downloadDirectUrl": "https://github.com/Authentic3096/BetterMysteryMode/releases/download/v1.0.0/BetterMysteryMode-1.0.0.zip",
+  "downloadCloudUrl": "https://github.com/Authentic3096/BetterMysteryMode/releases/tag/v1.0.0",
+  "fileSize": 31721,
+  "versions": [
+    {
+      "version": "1.0.0",
+      "description": "首个公开版本。",
+      "downloadDirectUrl": "https://github.com/Authentic3096/BetterMysteryMode/releases/download/v1.0.0/BetterMysteryMode-1.0.0.zip",
+      "downloadCloudUrl": "https://github.com/Authentic3096/BetterMysteryMode/releases/tag/v1.0.0",
+      "current": true
+    }
+  ]
+}
