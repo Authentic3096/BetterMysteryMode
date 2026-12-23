@@ -223,7 +223,8 @@ namespace PvzRhMods
                 result.Add(new Bed
                 {
                     Center = new Vector2((a.x + b.x) * 0.5f, (a.y + b.y) * 0.5f),
-                    Size = Mathf.Max(halfH, halfW / aspect),
+                    // 四边工具条会挡住最外圈植物，镜头再拉远一点。
+                    Size = Mathf.Max(halfH, halfW / aspect) * 1.18f,
                 });
             }
 

@@ -18,8 +18,10 @@ if (-not $NoDeploy) {
     $game = 'C:\pvz_RH\植物大战僵尸融合版4.2\植物大战僵尸融合版4.2'
     $mods = Join-Path $game 'Mods'
     if (-not (Test-Path $mods)) { throw "Mods not found at $mods (install MelonLoader first)" }
-    $out = Join-Path $root 'src\PvzRhMods\bin\Release\PvzRhMods.dll'
+    $out = Join-Path $root 'src\PvzRhMods\bin\Release\BetterMysteryMode.dll'
     if (-not (Test-Path $out)) { throw "build output missing: $out" }
-    Copy-Item -LiteralPath $out -Destination (Join-Path $mods 'PvzRhMods.dll') -Force
-    Write-Host "Deployed -> $(Join-Path $mods 'PvzRhMods.dll')"
+    Copy-Item -LiteralPath $out -Destination (Join-Path $mods 'BetterMysteryMode.dll') -Force
+    $legacy = Join-Path $mods 'PvzRhMods.dll'
+    if (Test-Path $legacy) { Remove-Item -LiteralPath $legacy -Force }
+    Write-Host "Deployed -> $(Join-Path $mods 'BetterMysteryMode.dll')"
 }

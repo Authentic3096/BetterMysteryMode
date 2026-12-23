@@ -585,6 +585,30 @@ namespace PvzRhMods
             SellPanel.Toggle(TreasureWarehouseMenu.Instance);
         }
 
+        public static void EnsureBound(TreasureWarehouseMenu menu)
+        {
+            if (menu == null || SellPanel.IsOpen) return;
+            // 仓库刷新/翻页也可能重建底部按钮；面板关闭时把当前按钮重新绑回 mod 功能。
+            var batch = FindButtonByText(menu, "批量出售");
+            if (batch != null) Bind(batch.Root, batch.UI, batch.TB, OnBatch);
+            var nonRed = FindButtonByText(menu, "出售所有非红卡");
+            if (nonRed != null) Bind(nonRed.Root, nonRed.UI, nonRed.TB, OnSellNonRed);
+        }
+
+        private static ClickTarget FindButtonByText(TreasureWarehouseMenu menu, string label)
+        {
+            var texts = menu.GetComponentsInChildren<TMP_Text>(true);
+            for (int i = 0; i < texts.Length; i++)
+            {
+                var t = texts[i];
+                if (t == null) continue;
+                if (!(t.text ?? "").Contains(label)) continue;
+                var click = FindClickTarget(t.transform);
+                if (click != null) return click;
+            }
+            return null;
+        }
+
         private static void OnSellNonRed()
         {
             SellPanel.SellNonRed();
@@ -650,6 +674,16 @@ namespace PvzRhMods
         {
             try { WarehouseBottomButtons.Replace(__instance); }
             catch (Exception e) { MelonLogger.Error("[PvzRhMods] 替换仓库底部按钮失败: " + e); }
+        }
+    }
+
+    [HarmonyLib.HarmonyPatch(typeof(TreasureWarehouseMenu), "InitCards")]
+    internal static class WarehouseInitCardsRebindPatch
+    {
+        private static void Postfix(TreasureWarehouseMenu __instance)
+        {
+            try { WarehouseBottomButtons.EnsureBound(__instance); }
+            catch (Exception e) { MelonLogger.Error("[PvzRhMods] 重新绑定仓库按钮失败: " + e); }
         }
     }
 }

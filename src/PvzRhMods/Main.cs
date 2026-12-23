@@ -2,7 +2,7 @@ using System;
 using HarmonyLib;
 using MelonLoader;
 
-[assembly: MelonInfo(typeof(PvzRhMods.Main), "PvzRhMods", "0.2.0", "Authentic3096")]
+[assembly: MelonInfo(typeof(PvzRhMods.Main), "更好的神秘模式", "1.0.0", "Authentic3096")]
 [assembly: MelonGame("LanPiaoPiao", "PlantsVsZombiesRH")]
 
 namespace PvzRhMods
@@ -43,4 +43,5 @@ namespace PvzRhMods
         }
     }
 }
+
 

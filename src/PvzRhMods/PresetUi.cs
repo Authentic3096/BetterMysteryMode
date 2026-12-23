@@ -72,6 +72,17 @@ namespace PvzRhMods
                    type == ConfirmType.EnterFate;
         }
 
+        public static void Cleanup()
+        {
+            try
+            {
+                if (_label != null) UnityEngine.Object.Destroy(_label.gameObject);
+            }
+            catch { }
+            _label = null;
+            _templateText = null;
+        }
+
         public static void OnStart(TreasureConfirmMenu menu)
         {
             try
@@ -79,9 +90,7 @@ namespace PvzRhMods
                 if (menu == null || !IsEnterType(menu.confirmType)) return;
                 PresetStore.EnsureInitializedFromCurrent();
                 _menu = menu;
-                if (_label != null && _label.gameObject != null) UnityEngine.Object.Destroy(_label.gameObject);
-                _label = null;
-                _templateText = null;
+                Cleanup();
 
                 var desc = menu.description;
                 if (desc != null)
@@ -142,11 +151,24 @@ namespace PvzRhMods
 
         public static void Update()
         {
-            if (_menu == null) return;
-            if (_menu.gameObject == null || !_menu.gameObject.activeInHierarchy)
+            if (_menu == null)
             {
+                if (_label != null) Cleanup();
+                return;
+            }
+            try
+            {
+                if (!_menu.gameObject.activeInHierarchy)
+                {
+                    Cleanup();
+                    _menu = null;
+                    return;
+                }
+            }
+            catch
+            {
+                Cleanup();
                 _menu = null;
-                _label = null;
                 return;
             }
 
@@ -180,6 +202,7 @@ namespace PvzRhMods
             PresetStore.EnsureInitializedFromCurrent();
             PresetStore.ApplyLoadout(PresetStore.Selected);
         }
+
     }
 
     [HarmonyLib.HarmonyPatch(typeof(TreasureEquipmentMenu), "Awake")]
@@ -282,3 +305,4 @@ namespace PvzRhMods
         }
     }
 }
+

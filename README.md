@@ -1,6 +1,20 @@
-# PvzRhMods
+# 更好的神秘模式（BetterMysteryMode）
+
+![icon](assets/icon.png)
 
 《植物大战僵尸融合版 4.2》的 MelonLoader mod：修正高难度神秘模式的撤离选择，并加入“自动常规撤离 / 自动坚守撤离”、6 套配装与词条预设、留种结算保护、仓库批量出售、大花园 RTS 视角和一键整理花园。
+
+| 项目 | 内容 |
+| --- | --- |
+| 模组名称 | 更好的神秘模式 |
+| 英文名 | BetterMysteryMode |
+| 作者 | Authentic3096 |
+| 游戏 | 植物大战僵尸融合版（PlantsVsZombies Fusion） |
+| 支持版本 | 4.2 |
+| 运行框架 | MelonLoader 0.7.5（IL2CPP） + .NET 6 |
+| 当前版本 | 1.0.0 |
+| 分类 / 标签 | General / Mod、Levels |
+| 下载 | [GitHub Releases](https://github.com/Authentic3096/BetterMysteryMode/releases) |
 
 > 非官方 mod。请自备游戏合法副本，不随 mod 分发任何游戏文件。
 
@@ -138,16 +152,22 @@ KeepImitaterEnabled = true
 
 > 当前测试存档里没有自动设施，所以整理算法只做了编译/加载验证，**植物移动效果还没在带设施的真实存档里实测**；放上设施后按 G 试一次，若布局不对请发截图/日志。14×6 自动照料种植区按你的要求**不做**，避免卸载 mod 后植物丢失。
 
-## 还没做（下一批）
+### 11. 花园出征植物结算后回花园
+
+从大花园带出去参战的植物，结算时会按原花园坐标补回花园状态；即使游戏把参战卡拉回仓库，也会恢复 `inGraden`、原列/原行，并恢复原卡的 `id`，避免卡被当成仓库植物。修复后的回格已由用户实测成功。
+
+## 未包含 / 说明
 
 - 大花园 **14×6 自动照料种植区**：按你的要求取消，防止卸载 mod 导致植物丢失。
-- 配装/难度弹窗目前用**数字键 1～6**切换预设（不是鼠标按钮）；如果更需要可点击按钮，再单独加。
+- 配装/难度弹窗目前用**数字键 1～6**切换预设（不是鼠标按钮）。
+- **刷新出怪**：尝试过自动重走入场流程，但会造成多个 Board/TreasureManager 实例叠加、出怪和种植异常；已**彻底移除**，不会随本版本发布。
 
 ## 安装
 
 1. 游戏目录安装 **MelonLoader 0.7.5**（IL2CPP / Unity 2022.3.62f1c1）。Windows 下 MelonLoader 需要 **.NET 6 运行时**。
    - 不想装系统级 .NET 6 的话，可以把便携版 .NET 6 运行时直接解压到 **`<游戏根目录>\dotnet`**；MelonLoader 会优先扫描这个目录（实测无需设置 `DOTNET_ROOT`，MMC 直接启动也生效）。
-2. 把 `PvzRhMods.dll` 放进 **`<游戏根目录>\Mods`**。
+2. 把 `BetterMysteryMode.dll` 放进 **`<游戏根目录>\Mods`**。
+   - 如果之前装过旧版 `PvzRhMods.dll`，请把它删除，避免两个 DLL 同时加载。
    - 注意：MelonLoader 实际读取的是游戏根目录的 `Mods`，不是 `MelonLoader\Mods`。
    - PVZRH-Mod-MMC 的源码里 `getPluginsDirectory()` 在检测到 MelonLoader 时同样返回 `<gamePath>\Mods`，可直接管理本 mod（启用/禁用 = `.dll` ↔ `.dll-close`）。
 3. 首次启动后 MelonLoader 会生成 `MelonLoader\Il2CppAssemblies`。
@@ -191,17 +211,18 @@ KeepImitaterEnabled = true
 - 进入难度弹窗：下方显示 `出战预设：N（按1-6切换）`；确认后能够进入普通难度选卡界面。
 - 词条预设：给预设 1 写入「撒豆成兵」后，选卡界面日志出现“预设 1 已自动开词条，消耗 20000 资产”，`查看词条` 页面显示「撒豆成兵 已开启 / 词条消耗 20000」；点击开始后进入对局。测试后已把 `playerData.json` 和 `presets.json` 恢复到测试前备份。
 - 整理花园：当前存档没有设施，只验证了加载/编译；移动逻辑待在带设施存档中实测。
+- 花园出征回格：经用户实测，结算后花园植物回到原格。
+- 2026-12-23 后段还尝试过“刷新出怪”按钮，但发现会叠加多个 Board/TreasureManager，导致出怪和种植异常，已彻底移除，不进入本版本。
 
 ## 已知限制
 
 - 只测试过 4.2 的 UI 结构；游戏更新（4.3+）可能改变 IL2CPP 方法/字段或设置页结构，需要重新适配。
 - 高难度“丢包撤离”被“任务/坚守”替代（原生仅两个选项槽）。要同时保留三个选项需要改菜单布局。
 - 自动撤离不处理“任务撤离”和“丢包撤离”；只处理当前难度下可用的常规/坚守。
-- 尚未向 PVZRH-Mod-MMC 的在线模组库提交；目前是本地 mod。
 
 ## 目录
 
-- `src/PvzRhMods/` — mod 源码（`Main.cs`、`Config.cs`、`AutoEvacuate.cs`、`EvacPatch.cs`、`SettingsUi.cs`、`KeepSeed.cs`、`KeepImitater.cs`、`SellPanel.cs`、`RtsView.cs`、`RtsHint.cs`、`GardenOrganizer.cs`、`PresetStore.cs`、`PresetUi.cs`）
+- `src/PvzRhMods/` — mod 源码（`Main.cs`、`Config.cs`、`AutoEvacuate.cs`、`EvacPatch.cs`、`SettingsUi.cs`、`KeepSeed.cs`、`KeepImitater.cs`、`SellPanel.cs`、`RtsView.cs`、`RtsHint.cs`、`GardenOrganizer.cs`、`GardenReturn.cs`、`PresetStore.cs`、`PresetUi.cs`）
 - `docs/decompile-notes.md` — 4.2 反编译定位记录（`TreasureManager` / `TreasureEvacuateMenu` / `OptionMenu`）
 - `scripts/build.ps1` — 构建/部署脚本
 - `tools/` — 开发期工具（Cpp2IL、MelonLoader 压缩包、MMC 源码），**不进入发布包**
